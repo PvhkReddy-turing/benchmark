@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cost estimate for evaluating ready-to-sell datasets across five models.">
+  <title>Ready-to-Sell Marketing Budget</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182235;
+      --muted: #637087;
+      --line: #dce4ef;
+      --blue: #2463d4;
+      --blue-soft: #edf4ff;
+      --surface: #fff;
+      --page: #f5f7fb;
+      --amber: #895b11;
+      --amber-bg: #fff6df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      width: min(100% - 36px, 1080px);
+      margin: 0 auto;
+      padding: 54px 0 76px;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin: 0 auto 42px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+
+    .amount-card {
+      margin: 26px auto 0;
+      padding: 25px 28px 23px;
+      max-width: 560px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 12px 34px rgba(28, 47, 81, .07);
+    }
+
+    .amount-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: .93rem;
+      font-weight: 650;
+    }
+
+    .amount {
+      margin: 5px 0 0;
+      color: var(--blue);
+      font-size: clamp(2.35rem, 6vw, 3.7rem);
+      font-weight: 780;
+      letter-spacing: -.055em;
+      line-height: 1.12;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amount-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 15px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d49a23;
+      content: "";
+    }
+
+    .dataset-section { margin-top: 48px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.7rem);
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .dataset-list { display: grid; gap: 12px; }
+
+    details.dataset {
+      overflow: clip;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    details.dataset:hover,
+    details.dataset:focus-within {
+      border-color: #a9c3f2;
+      box-shadow: 0 9px 26px rgba(28, 47, 81, .07);
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 19px 22px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .dataset-name {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-size: 1.05rem;
+      font-weight: 740;
+    }
+
+    .chevron {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(-45deg);
+      transition: transform .18s ease;
+    }
+
+    details[open] .chevron { transform: rotate(45deg); }
+
+    .summary-meta {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      gap: 9px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .83rem;
+      text-align: right;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fbfcfe;
+      white-space: nowrap;
+    }
+
+    .pill.ready {
+      border-color: #b9dec9;
+      background: #edf9f1;
+      color: #237247;
+      font-weight: 700;
+    }
+
+    .pill.cost { color: var(--ink); font-weight: 720; }
+
+    .dataset-body {
+      padding: 0 22px 22px;
+      border-top: 1px solid #edf0f5;
+    }
+
+    .dataset-intro {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 17px 0 15px;
+    }
+
+    .dataset-intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .dataset-intro a {
+      color: var(--blue);
+      font-weight: 650;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+
+    .notice {
+      margin: 0 0 16px;
+      padding: 10px 13px;
+      border: 1px solid #f1dfad;
+      border-radius: 10px;
+      background: #fffaf0;
+      color: #795613;
+      font-size: .86rem;
+    }
+
+    .formula-box {
+      margin: -6px 0 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8faff;
+      color: var(--ink);
+      font-size: .88rem;
+    }
+
+    .formula-box p { margin: 0; }
+    .formula-box p + p { margin-top: 6px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 12px 11px;
+      border-bottom: 1px solid #e9edf3;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f7f9fc;
+      color: #4f5d73;
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .025em;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    tfoot td {
+      border-top: 2px solid #cbd7e8;
+      border-bottom: 0;
+      color: var(--ink);
+      font-weight: 760;
+    }
+
+    .method {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .empty-state {
+      padding: 19px 22px;
+      border: 1px dashed #ccd6e5;
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .58);
+    }
+
+    footer {
+      margin-top: 34px;
+      color: #788499;
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .page { width: min(100% - 24px, 1080px); padding-top: 34px; }
+      .section-heading, .dataset-intro { align-items: start; flex-direction: column; }
+      summary { align-items: start; flex-direction: column; padding: 17px; }
+      .summary-meta { justify-content: start; text-align: left; }
+      .dataset-body { padding: 0 14px 16px; }
+      th, td { padding: 10px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Ready-to-sell dataset estimate</p>
+      <h1>Marketing pricing budget<br>(ready-to-sell datasets)</h1>
+      <section class="amount-card" aria-label="Current visible cost subtotal">
+        <p class="amount-label">Visible-cost subtotal</p>
+        <p class="amount">$6,107.14</p>
+        <p class="amount-note">Combined estimates from the 12 ready-to-sell datasets with cost figures available in DataOS.</p>
+      </section>
+    </header>
+
+    <section class="dataset-section" aria-labelledby="datasets-heading">
+      <div class="section-heading">
+        <h2 id="datasets-heading">Ready-to-sell datasets live in DataOS</h2>
+        <p>14 datasets reviewed · 12 with visible cost estimates · 2 excluded</p>
+      </div>
+      <p class="notice"><strong>Estimate method:</strong> The estimate uses 25 Pass@1 runs for each of up to five costed leaderboard rows. Rows are shown in the leaderboard’s displayed rank order, and totals use unrounded averages. Displayed $0.00 values are included as shown; unavailable costs are labeled “Not shown.” Where fewer than five costed rows appear, the estimate is partial.</p>
+      <div class="formula-box" aria-label="Estimate formula">
+        <p><strong>Formula</strong></p>
+        <p>Average cost per task for each cost type = historical cost ÷ historical runs</p>
+        <p>Estimate per leaderboard row = (average model cost/task + average verifier cost/task + average environment cost/task) × 25 planned runs</p>
+        <p>Dataset estimate = sum of the selected leaderboard row estimates</p>
+      </div>
+
+      <div class="dataset-list">
+        <details class="dataset">
+          <summary title="203 tasks · visible-cost subtotal $1,639.28 · verifier cost not shown">
+            <span class="dataset-name"><span class="chevron" aria-hidden="true"></span>Odyssey’s Frontier</span>
+            <span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">203 tasks</span><span class="pill cost">≈ $1,639.28</span></span>
+          </summary>
+          <div class="dataset-body">
+            <div class="dataset-intro"><p><strong>Coverage:</strong> 203 tasks. <strong>Plan:</strong> 25 Pass@1 runs for each of five models (125 planned runs). Historical runs are used only to derive average costs.</p><a href="https://data-os.turing.com/datasets/17528" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <p class="notice"><strong>[No verifier cost shown]</strong> The available figures include model and environment costs only. The estimate is a visible-cost subtotal, not a complete dataset budget.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Model</th><th>Historical runs</th><th>Planned runs</th><th>Model cost / task</th><th>Verifier cost / task</th><th>Environment cost / task</th><th>Estimate for 25</th></tr></thead>
+              <tbody>
+                <tr><td>GPT 6.2 Astra</td><td>29</td><td>25</td><td>$20.14</td><td>Not shown</td><td>$1.12</td><td>$531.47</td></tr>
+                <tr><td>Claude Fable 5.2</td><td>8</td><td>25</td><td>$20.67</td><td>Not shown</td><td>$1.10</td><td>$544.16</td></tr>
+                <tr><td>Claude Opus 5.5</td><td>8</td><td>25</td><td>$14.08</td><td>Not shown</td><td>$0.85</td><td>$373.13</td></tr>
+                <tr><td>GPT 6.2 Sol</td><td>8</td><td>25</td><td>$3.68</td><td>Not shown</td><td>$1.28</td><td>$124.03</td></tr>
+                <tr><td>GPT 6.1 Terra</td><td>202</td><td>25</td><td>$2.02</td><td>Not shown</td><td>$0.64</td><td>$66.50</td></tr>
+              </tbody><tfoot><tr><td colspan="6">Visible-cost subtotal (model + environment)</td><td>$1,639.28</td></tr></tfoot>
+            </table></div>
+          </div>
+        </details>
+
+        <details class="dataset">
+          <summary title="126 tasks · estimate $589.32"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>CEOBench Frontier</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">126 tasks</span><span class="pill cost">≈ $589.32</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five costed leaderboard rows are available. Each estimate covers 25 planned runs.</p><a href="https://data-os.turing.com/datasets/12443" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>Gemini 4 Neon</td><td>251</td><td>25</td><td>$5.1387</td><td>$0.4654</td><td>$0.1512</td><td>$143.88</td></tr><tr><td>Claude Fable 5.2</td><td>162</td><td>25</td><td>$9.6104</td><td>$0.4813</td><td>$0.1128</td><td>$255.11</td></tr><tr><td>Claude Opus 5.5</td><td>126</td><td>25</td><td>$2.2782</td><td>$0.2337</td><td>$0.0630</td><td>$64.37</td></tr><tr><td>GPT 6.2 Astra</td><td>224</td><td>25</td><td>$3.3313</td><td>$0.5226</td><td>$0.0672</td><td>$98.03</td></tr><tr><td>GPT 6.2 Sol</td><td>126</td><td>25</td><td>$0.4229</td><td>$0.6502</td><td>$0.0437</td><td>$27.92</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$589.32</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="266 tasks · estimate $177.38"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>CompanyBench Frontier · GLM</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">266 tasks</span><span class="pill cost">≈ $177.38</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed rows are used. Two rows are GPT 6.2 Sol with different agents/configurations, as displayed by the leaderboard.</p><a href="https://data-os.turing.com/datasets/14615" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Leaderboard model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 6.2 Sol · Codex</td><td>3</td><td>25</td><td>$0.5600</td><td>$0.0000</td><td>$0.0800</td><td>$16.00</td></tr><tr><td>Gemini 4 Neon</td><td>4</td><td>25</td><td>$3.0400</td><td>$0.0250</td><td>$0.2800</td><td>$83.62</td></tr><tr><td>GPT 6.2 Sol · Terminus 2</td><td>3</td><td>25</td><td>$0.3867</td><td>$0.0000</td><td>$0.0833</td><td>$11.75</td></tr><tr><td>GPT 5.6 Sol</td><td>8</td><td>25</td><td>$1.6125</td><td>$0.0000</td><td>$0.1175</td><td>$43.25</td></tr><tr><td>GLM 5.2</td><td>4</td><td>25</td><td>$0.7775</td><td>$0.0000</td><td>$0.1325</td><td>$22.75</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$177.38</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="310 tasks · partial estimate $299.30 · four costed leaderboard rows"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>CompanyBench Frontier · GPT</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">310 tasks</span><span class="pill cost">≈ $299.30 partial</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Only four costed leaderboard rows are displayed, so this is a four-row estimate and falls short of the five-model plan.</p><a href="https://data-os.turing.com/datasets/14614" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div><p class="notice"><strong>Partial estimate:</strong> one additional model/configuration with historical cost data is needed for the five-row plan.</p>
+            <div class="table-wrap"><table><thead><tr><th>Model</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>Gemini 4 Neon</td><td>123</td><td>25</td><td>$5.7185</td><td>$0.0250</td><td>$0.4442</td><td>$154.69</td></tr><tr><td>Claude Fable 5.2</td><td>106</td><td>25</td><td>$3.5930</td><td>$0.0066</td><td>$0.3068</td><td>$97.66</td></tr><tr><td>GPT 6.2 Astra</td><td>100</td><td>25</td><td>$1.3170</td><td>$0.0054</td><td>$0.1216</td><td>$36.10</td></tr><tr><td>GPT 6.2 Sol</td><td>100</td><td>25</td><td>$0.3371</td><td>$0.0062</td><td>$0.0908</td><td>$10.85</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Four-row estimated subtotal</td><td>$299.30</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="18 tasks · estimate $190.33"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>Dermatology Longitudinal Core</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">18 tasks</span><span class="pill cost">≈ $190.33</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed leaderboard rows are used. Estimates are for 25 new Pass@1 runs per row.</p><a href="https://data-os.turing.com/datasets/13920" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>Claude Opus 5 · Claude Code</td><td>36</td><td>25</td><td>$1.1153</td><td>$0.0961</td><td>$0.0222</td><td>$30.84</td></tr><tr><td>Gemini 4 Neon</td><td>18</td><td>25</td><td>$3.1028</td><td>$0.3983</td><td>$0.0783</td><td>$89.49</td></tr><tr><td>Grok 4.7</td><td>18</td><td>25</td><td>$1.0633</td><td>$0.2450</td><td>$0.0411</td><td>$33.74</td></tr><tr><td>GLM 5.4</td><td>18</td><td>25</td><td>$0.0978</td><td>$0.2250</td><td>$0.0161</td><td>$8.47</td></tr><tr><td>Claude Opus 5.5</td><td>18</td><td>25</td><td>$0.8389</td><td>$0.2489</td><td>$0.0239</td><td>$27.79</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$190.33</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="98 tasks · visible-cost subtotal $538.88 · verifier cost not shown"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>Tax Bench Frontier</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">98 tasks</span><span class="pill cost">≈ $538.88</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five costed leaderboard rows are used. The leaderboard displays model and environment cost columns but no verifier-cost column.</p><a href="https://data-os.turing.com/datasets/13478" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div><p class="notice"><strong>[No verifier cost shown]</strong> The $538.88 amount is a model-cost subtotal only; the environment cost displayed for these rows is $0.00. Verifier cost is unknown.</p>
+            <div class="table-wrap"><table><thead><tr><th>Model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 6.2 Sol · Codex</td><td>51</td><td>25</td><td>$1.2153</td><td>Not shown</td><td>$0.0000</td><td>$30.38</td></tr><tr><td>GPT 6.1 Sol · Codex</td><td>48</td><td>25</td><td>$1.4069</td><td>Not shown</td><td>$0.0000</td><td>$35.17</td></tr><tr><td>Gemini 4 Neon</td><td>205</td><td>25</td><td>$7.4042</td><td>Not shown</td><td>$0.0000</td><td>$185.10</td></tr><tr><td>GPT 6.2 Astra</td><td>172</td><td>25</td><td>$3.5058</td><td>Not shown</td><td>$0.0000</td><td>$87.64</td></tr><tr><td>Claude Fable 5.2</td><td>137</td><td>25</td><td>$8.0231</td><td>Not shown</td><td>$0.0000</td><td>$200.58</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Visible-cost subtotal (model cost)</td><td>$538.88</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="84 tasks · estimate $175.64"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>Asset Manager Bench Frontier</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">84 tasks</span><span class="pill cost">≈ $175.64</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed leaderboard rows are used. Leaderboard entries may include the same model family with different agents.</p><a href="https://data-os.turing.com/datasets/13257" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 6.2 Sol · Terminus 2</td><td>91</td><td>25</td><td>$0.2115</td><td>$0.3234</td><td>$0.0232</td><td>$13.95</td></tr><tr><td>Inkling 2 Small</td><td>6</td><td>25</td><td>$0.0667</td><td>$0.2217</td><td>$0.0333</td><td>$8.04</td></tr><tr><td>GPT 6.2 Sol · Codex</td><td>130</td><td>25</td><td>$0.3365</td><td>$0.5826</td><td>$0.0230</td><td>$23.55</td></tr><tr><td>GPT 6.2 Astra</td><td>50</td><td>25</td><td>$0.8324</td><td>$0.3880</td><td>$0.0208</td><td>$31.03</td></tr><tr><td>Claude Opus 5 · Claude Code</td><td>53</td><td>25</td><td>$3.4849</td><td>$0.4219</td><td>$0.0557</td><td>$99.06</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$175.64</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="385 tasks · estimate $187.87"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>CompanyBench Core</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">385 tasks</span><span class="pill cost">≈ $187.87</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed leaderboard rows are used. The first row has one historical run; treat its per-task average as especially preliminary.</p><a href="https://data-os.turing.com/datasets/12482" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GLM 5.3 Flash</td><td>1</td><td>25</td><td>$0.2500</td><td>$0.0000</td><td>$0.0700</td><td>$8.00</td></tr><tr><td>GPT 6.1 Sol · Codex</td><td>346</td><td>25</td><td>$0.5688</td><td>$0.6037</td><td>$0.0402</td><td>$30.32</td></tr><tr><td>GPT 6.1 Sol · Terminus 2</td><td>705</td><td>25</td><td>$0.4361</td><td>$0.3818</td><td>$0.0535</td><td>$21.78</td></tr><tr><td>Claude Sonnet 5.5</td><td>265</td><td>25</td><td>$1.8891</td><td>$0.8636</td><td>$0.0666</td><td>$70.48</td></tr><tr><td>Claude Opus 5.5 · Claude Code</td><td>27</td><td>25</td><td>$2.1589</td><td>$0.0463</td><td>$0.0863</td><td>$57.29</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$187.87</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="78 tasks · estimate $618.61"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>EKWBench Frontier</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">78 tasks</span><span class="pill cost">≈ $618.61</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed leaderboard rows are used. Historical run counts vary by model, so each model’s costs are averaged separately.</p><a href="https://data-os.turing.com/datasets/12437" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>Claude Fable 5.2</td><td>100</td><td>25</td><td>$8.4890</td><td>$1.0329</td><td>$0.0907</td><td>$240.31</td></tr><tr><td>Claude Opus 5.5</td><td>78</td><td>25</td><td>$1.0954</td><td>$0.8096</td><td>$0.0301</td><td>$48.38</td></tr><tr><td>Gemini 4 Neon</td><td>183</td><td>25</td><td>$6.3542</td><td>$1.3709</td><td>$0.1573</td><td>$197.06</td></tr><tr><td>GPT 6.2 Astra</td><td>183</td><td>25</td><td>$2.5660</td><td>$1.0747</td><td>$0.0479</td><td>$92.21</td></tr><tr><td>GPT 6.2 Sol</td><td>78</td><td>25</td><td>$0.3940</td><td>$1.1992</td><td>$0.0324</td><td>$40.64</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$618.61</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="88 tasks · estimate $867.49"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>AttorneyBench Frontier</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">88 tasks</span><span class="pill cost">≈ $867.49</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed leaderboard rows are used. Repeated model families are kept where they appear as separate leaderboard agent/configuration rows.</p><a href="https://data-os.turing.com/datasets/8473" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 6.2 Astra</td><td>100</td><td>25</td><td>$1.7142</td><td>$3.0000</td><td>$0.0403</td><td>$118.86</td></tr><tr><td>GPT 6.2 Sol · Terminus 2</td><td>33</td><td>25</td><td>$0.4048</td><td>$3.9955</td><td>$0.0252</td><td>$110.64</td></tr><tr><td>GPT 6.2 Sol · Codex</td><td>34</td><td>25</td><td>$0.8944</td><td>$3.9294</td><td>$0.0206</td><td>$121.11</td></tr><tr><td>Claude Fable 5.2</td><td>27</td><td>25</td><td>$10.3574</td><td>$4.1900</td><td>$0.0844</td><td>$365.80</td></tr><tr><td>GPT 6.2 Sol · Codex xhigh</td><td>14</td><td>25</td><td>$1.0736</td><td>$4.9429</td><td>$0.0271</td><td>$151.09</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$867.49</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="6 tasks · excluded because no evaluation runs or leaderboard cost figures are shown"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>GDP.pdf Advanced</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">6 tasks</span><span class="pill">No cost data</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>The dataset page shows no evaluation batch runs and no leaderboard model-cost figures. Excluded from the budget pending costed runs.</p><a href="https://data-os.turing.com/datasets/17063" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="107 tasks · excluded because no usable model costs are shown"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>MedicalBench Core</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">107 tasks</span><span class="pill">No usable cost data</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>The leaderboard has one entry: Terminus 2 / GPT 6.1 Sol, one run, 0 passed / 0 failed / 1 exception, with $0.00 model and $0.00 environment cost. Since the run did not complete and no verifier cost is shown, it is not a usable cost sample.</p><a href="https://data-os.turing.com/datasets/12621" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div><p class="notice">No estimate included. The zero costs reflect an exception-only run and should not be interpreted as a free evaluation.</p></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="637 tasks · estimate $613.75 · five rows have 1–2 historical runs each"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>CEOBench Core</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">637 tasks</span><span class="pill cost">≈ $613.75 preliminary</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed rows. All five show 100% Pass@1, but they have only one or two historical runs each; this makes the estimate highly preliminary.</p><a href="https://data-os.turing.com/datasets/12477" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div><p class="notice"><strong>Preliminary estimate:</strong> each cost average is based on 1–2 historical runs. More completed runs are needed for a reliable budget.</p>
+            <div class="table-wrap"><table><thead><tr><th>Leaderboard model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 5.6 Sol · Codex · medium</td><td>1</td><td>25</td><td>$0.9300</td><td>$0.0000</td><td>$0.0200</td><td>$23.75</td></tr><tr><td>Claude Opus 4.8 · Terminus 2 · high</td><td>2</td><td>25</td><td>$1.4450</td><td>$0.0000</td><td>$0.0350</td><td>$37.00</td></tr><tr><td>Gemini 4 Argon · Terminus 2 · high</td><td>1</td><td>25</td><td>$5.8000</td><td>$4.2800</td><td>$0.2400</td><td>$258.00</td></tr><tr><td>GPT 6.2 Sol · Terminus 2 · high</td><td>1</td><td>25</td><td>$0.5800</td><td>$3.4300</td><td>$0.0500</td><td>$101.50</td></tr><tr><td>GLM 5.3 · Terminus 2 · high</td><td>1</td><td>25</td><td>$4.5500</td><td>$2.9900</td><td>$0.2000</td><td>$193.50</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total · preliminary</td><td>$613.75</td></tr></tfoot></table></div></div>
+        </details>
+
+        <details class="dataset">
+          <summary title="948 tasks · estimate $209.29 · includes one 2-run entry"><span class="dataset-name"><span class="chevron" aria-hidden="true"></span>EKWBench Core</span><span class="summary-meta"><span class="pill ready">Ready to sell</span><span class="pill">948 tasks</span><span class="pill cost">≈ $209.29</span></span></summary>
+          <div class="dataset-body"><div class="dataset-intro"><p>Five highest-ranked costed rows are included. One entry has only two historical runs; use this as a preliminary estimate.</p><a href="https://data-os.turing.com/datasets/12481" target="_blank" rel="noopener noreferrer">View in DataOS ↗</a></div><p class="notice"><strong>Preliminary estimate:</strong> this leaderboard includes different model and agent configurations as separate rows.</p>
+            <div class="table-wrap"><table><thead><tr><th>Leaderboard model / agent</th><th>Historical runs</th><th>Planned runs</th><th>Model / task</th><th>Verifier / task</th><th>Environment / task</th><th>Estimate for 25</th></tr></thead><tbody>
+              <tr><td>GPT 6.1 Sol · Terminus 2</td><td>2</td><td>25</td><td>$0.3350</td><td>$0.2000</td><td>$0.0350</td><td>$14.25</td></tr><tr><td>GPT 6.1 Sol · Codex · high</td><td>274</td><td>25</td><td>$0.7423</td><td>$1.7695</td><td>$0.0460</td><td>$63.94</td></tr><tr><td>GPT 6.2 Sol · Terminus 2 · high</td><td>27</td><td>25</td><td>$0.3285</td><td>$2.1107</td><td>$0.0285</td><td>$61.69</td></tr><tr><td>GPT 6 Sol · Codex · high</td><td>230</td><td>25</td><td>$0.5123</td><td>$0.3184</td><td>$0.0240</td><td>$21.37</td></tr><tr><td>GPT 6.1 Sol · Terminus 2 · high</td><td>1,152</td><td>25</td><td>$0.4546</td><td>$1.4311</td><td>$0.0358</td><td>$48.04</td></tr>
+            </tbody><tfoot><tr><td colspan="6">Estimated total</td><td>$209.29</td></tr></tfoot></table></div></div>
+        </details>
+      </div>
+    </section>
+
+    <footer>Internal planning · Estimates reflect the DataOS values visible during review and may change as more runs or cost fields become available.</footer>
+  </main>
+</body>
+</html>
